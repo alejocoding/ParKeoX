@@ -23,20 +23,20 @@ public class LicensesTypeController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAuthority('SUPERADMIN')")
+    @PreAuthorize("hasAnyAuthority('tipos_licencia.crear','SUPERADMIN')")
     public ResponseEntity<LicenseTypeDTO> createLicenses(@RequestBody LicenseTypeDTO licenseTypeDTO) {
         return ResponseEntity.created(URI.create("/licensesType")).body(repo.createLicenseType(licenseTypeDTO));
     }
 
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAuthority('SUPERADMIN')")
+    @PreAuthorize("hasAnyAuthority('tipos_licencia.editar','SUPERADMIN')")
     public ResponseEntity<LicenseTypeDTO> updateLicenses(@PathVariable Long id, @RequestBody LicenseTypeDTO licenseTypeDTO) {
         return ResponseEntity.ok().body(repo.updateLicenseType(id, licenseTypeDTO));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAuthority('SUPERADMIN')")
+    @PreAuthorize("hasAnyAuthority('tipos_licencia.eliminar','SUPERADMIN')")
     public ResponseEntity<Void> deleteLicenses(@PathVariable Long id) {
         repo.deleteLicenseType(id);
         return ResponseEntity.noContent().build();

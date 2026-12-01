@@ -8,7 +8,7 @@ import java.util.List;
 
 public interface IUserService {
 
-    Page<UserResponseDTO> findAll(int page);
+    Page<UserResponseDTO> findAll(int page, int size);
     List<UserResponseDTO> findByCompany(String nit);
     UserResponseDTO createUser(UserRequestDTO userDTO);
     UserResponseDTO updateUser(String cedula, UserRequestDTO userDTO);

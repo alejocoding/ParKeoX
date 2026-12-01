@@ -1,9 +1,11 @@
 package com.ParkeoX.ParkeoX.security.auth;
 
+import com.ParkeoX.ParkeoX.constants.ActivityConstants;
 import com.ParkeoX.ParkeoX.models.PasswordResetCode;
 import com.ParkeoX.ParkeoX.models.Users;
 import com.ParkeoX.ParkeoX.repository.passwordResetRepository.PasswordResetCodeRepository;
 import com.ParkeoX.ParkeoX.repository.usersRepository.UsersRepository;
+import com.ParkeoX.ParkeoX.services.activityLog.IActivityLogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
@@ -25,6 +27,7 @@ public class PasswordResetService {
     private final PasswordResetCodeRepository passwordResetCodeRepository;
     private final JavaMailSender mailSender;
     private final PasswordEncoder passwordEncoder;
+    private final IActivityLogService activityLogService;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Value("${app.password-reset.from}")
@@ -58,6 +61,8 @@ public class PasswordResetService {
         passwordResetCodeRepository.save(resetCode);
 
         sendCodeEmail(user.getEmail(), code);
+
+        activityLogService.recordAuthEvent(user.getEmail(), ActivityConstants.PASSWORD_RESET_REQUESTED, 200, null);
     }
 
     public VerifyCodeResponse verifyCode(String email, String code) {
@@ -94,10 +99,14 @@ public class PasswordResetService {
 
         Users user = resetCode.getUser();
         user.setPassword(passwordEncoder.encode(newPassword));
+        // Con la contraseña nueva, cualquier sesión abierta (p. ej. de quien la conocía) queda cerrada
+        user.setSessionId(null);
         usersRepository.save(user);
 
         resetCode.setUsed(true);
         passwordResetCodeRepository.save(resetCode);
+
+        activityLogService.recordAuthEvent(user.getEmail(), ActivityConstants.PASSWORD_RESET_COMPLETED, 200, null);
     }
 
     private String generateCode() {

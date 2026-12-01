@@ -34,6 +34,11 @@ public class TicketService implements ITicketService {
     }
 
     @Override
+    public List<TicketsResponseDTO> findByCompany(Long companyId) {
+        return repo.findByTariff_Company_Id(companyId).stream().map(Mapper::toResponseDTO).toList();
+    }
+
+    @Override
     public TicketsRequestDTO createTicket(TicketsRequestDTO ticketsRequestDTO) {
 
         Tariff tariff = tariffRepository.findById(ticketsRequestDTO.getTariff()).orElseThrow(() -> new NotFoundException("Tariff not found"));

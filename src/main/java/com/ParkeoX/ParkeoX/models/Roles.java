@@ -6,6 +6,8 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -23,4 +25,15 @@ public class Roles {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+
+    /** Permisos asignados al rol (el SUPERADMIN los tiene todos sin necesidad de asignarlos). */
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "role_permission",
+            joinColumns = @JoinColumn(name = "role_id"),
+            inverseJoinColumns = @JoinColumn(name = "permission_id"))
+    @Builder.Default
+    private Set<Permission> permissions = new HashSet<>();
+
+    /** true cuando ya se asignaron los permisos por defecto (no se reasignan si el SuperAdmin los quito). */
+    private Boolean permissionsInitialized;
 }

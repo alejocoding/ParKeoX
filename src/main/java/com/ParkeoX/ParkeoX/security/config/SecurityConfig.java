@@ -1,7 +1,9 @@
 package com.ParkeoX.ParkeoX.security.config;
 
 
+import com.ParkeoX.ParkeoX.security.activity.ActivityLogFilter;
 import com.ParkeoX.ParkeoX.security.jwt.JwtFilter;
+import com.ParkeoX.ParkeoX.services.activityLog.IActivityLogService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -26,6 +28,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
     private final JwtFilter jwtFilter;
+    private final IActivityLogService activityLogService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -33,12 +36,16 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                // Se crea aqui (no como bean) para que solo corra dentro de la cadena de seguridad, tras JwtFilter
+                .addFilterAfter(new ActivityLogFilter(activityLogService), JwtFilter.class)
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/auth/**", "/basics/tariff/**", "/basics/company","/basics/users").permitAll()
+                        // Solo /auth es publico. /basics/users, /basics/company y /basics/tariff exponian o
+                        // permitian modificar datos de todas las empresas sin sesion.
+                        .requestMatchers("/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

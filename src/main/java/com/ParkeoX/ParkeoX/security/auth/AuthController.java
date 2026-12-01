@@ -1,7 +1,11 @@
 package com.ParkeoX.ParkeoX.security.auth;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -16,6 +20,26 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest request) {
         return authService.login(request);
+    }
+
+    /** Libera la sesión vigente del usuario. */
+    @PostMapping("/logout")
+    public ResponseEntity<MessageResponse> logout(@RequestHeader(value = "Authorization", required = false) String authorization) {
+        authService.logout(authorization);
+        return ResponseEntity.ok(new MessageResponse("Sesión cerrada"));
+    }
+
+    /**
+     * Comprobación ligera de que la sesión sigue vigente. Si el token pertenece a una sesión
+     * reemplazada, JwtFilter responde 401 antes de llegar aquí.
+     */
+    @GetMapping("/sesion")
+    public ResponseEntity<MessageResponse> sesion() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth instanceof AnonymousAuthenticationToken) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new MessageResponse("Sin sesión"));
+        }
+        return ResponseEntity.ok(new MessageResponse("Sesión activa"));
     }
 
     @PostMapping("/forgot-password")

@@ -1,5 +1,6 @@
 package com.ParkeoX.ParkeoX.controllers.payments;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.ParkeoX.ParkeoX.DTO.request.paymentsDTO.PaymentsDTO;
 import com.ParkeoX.ParkeoX.mappers.Mapper;
@@ -13,6 +14,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
+@PreAuthorize("hasAuthority('SUPERADMIN')")
 @RequestMapping("advanced/payment")
 @RequiredArgsConstructor
 

@@ -1,5 +1,6 @@
 package com.ParkeoX.ParkeoX.controllers.payments;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.ParkeoX.ParkeoX.DTO.request.paymentsMethodDTO.PaymentsMethodDTO;
 import com.ParkeoX.ParkeoX.mappers.Mapper;
@@ -29,6 +30,8 @@ public class PaymentMethodController {
     }
 
     @PostMapping
+
+    @PreAuthorize("hasAnyAuthority('metodos_pago.crear','SUPERADMIN')")
     public ResponseEntity<PaymentsMethodDTO> createPaymentMethod(@RequestBody PaymentsMethodDTO paymentsMethodDTO) {
         PaymentsMethodDTO created = paymentService.createPayment(paymentsMethodDTO);
 
@@ -37,12 +40,17 @@ public class PaymentMethodController {
 
 
     @PutMapping("/{id}")
+
+
+    @PreAuthorize("hasAnyAuthority('metodos_pago.editar','SUPERADMIN')")
     public ResponseEntity<PaymentsMethodDTO> updatePaymentMethod(@PathVariable Long id, @RequestBody PaymentsMethodDTO paymentMethodDTO) {
 
         return ResponseEntity.ok(paymentService.updatePayment(id,paymentMethodDTO));
     }
 
     @DeleteMapping("/{id}")
+
+    @PreAuthorize("hasAnyAuthority('metodos_pago.eliminar','SUPERADMIN')")
     public ResponseEntity<Void> deletePaymentMethod(@PathVariable Long id) {
 
         paymentService.deletePayment(id);

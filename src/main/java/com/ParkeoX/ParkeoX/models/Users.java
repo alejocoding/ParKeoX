@@ -52,4 +52,12 @@ public class Users {
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;
+
+    /**
+     * Identificador de la única sesión vigente del usuario (claim "sid" del JWT).
+     * Cada login genera uno nuevo, lo que invalida los tokens de sesiones anteriores.
+     * null = sin sesión abierta.
+     */
+    @Column(name = "session_id", length = 36)
+    private String sessionId;
 }

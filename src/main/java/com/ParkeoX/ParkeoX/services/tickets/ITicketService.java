@@ -8,6 +8,8 @@ import java.util.List;
 public interface ITicketService {
 
     List<TicketsResponseDTO> findAll();
+
+    List<TicketsResponseDTO> findByCompany(Long companyId);
     TicketsRequestDTO createTicket(TicketsRequestDTO ticketsRequestDTO);
     TicketsRequestDTO cerrarTicket(Long id);
     TicketsRequestDTO updateTicket(Long id, TicketsRequestDTO ticketsRequestDTO);

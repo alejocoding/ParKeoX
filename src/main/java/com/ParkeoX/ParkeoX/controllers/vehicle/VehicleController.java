@@ -1,5 +1,6 @@
 package com.ParkeoX.ParkeoX.controllers.vehicle;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.ParkeoX.ParkeoX.DTO.request.vehiclesDTO.VehiclesRequestDTO;
 import com.ParkeoX.ParkeoX.DTO.request.vehiclesDTO.VehiclesResponseDTO;
@@ -12,6 +13,7 @@ import java.net.URI;
 import java.util.List;
 
 @RestController
+@PreAuthorize("hasAuthority('SUPERADMIN')")
 @RequestMapping("advanced/vehicle")
 @RequiredArgsConstructor
 public class VehicleController {

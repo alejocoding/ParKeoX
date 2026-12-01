@@ -1,6 +1,7 @@
 package com.ParkeoX.ParkeoX.mappers;
 
 
+import com.ParkeoX.ParkeoX.DTO.request.activityLogDTO.ActivityLogResponseDTO;
 import com.ParkeoX.ParkeoX.DTO.request.companyDTO.CompanyRequestDTO;
 import com.ParkeoX.ParkeoX.DTO.request.companyDTO.CompanyResponseDTO;
 import com.ParkeoX.ParkeoX.DTO.request.licenseTypeDTO.LicenseTypeDTO;
@@ -269,6 +270,29 @@ public class Mapper {
                 .createdAt(u.getCreatedAt())
                 .build();
 
+    }
+
+    public static ActivityLogResponseDTO toResponseDTO(ActivityLog a) {
+        if(a == null) return null;
+
+        return ActivityLogResponseDTO.builder()
+                .id(a.getId())
+                .userId(a.getUserId())
+                .userEmail(a.getUserEmail())
+                .userName(a.getUserName())
+                .role(a.getRole())
+                .companyNit(a.getCompanyNit())
+                .action(a.getAction())
+                .resource(a.getResource())
+                .method(a.getMethod())
+                .path(a.getPath())
+                .statusCode(a.getStatusCode())
+                .success(a.isSuccess())
+                .ipAddress(a.getIpAddress())
+                .userAgent(a.getUserAgent())
+                .details(a.getDetails())
+                .createdAt(a.getCreatedAt())
+                .build();
     }
 
 }

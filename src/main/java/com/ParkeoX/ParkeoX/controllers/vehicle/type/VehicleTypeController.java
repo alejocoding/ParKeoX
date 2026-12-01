@@ -1,5 +1,6 @@
 package com.ParkeoX.ParkeoX.controllers.vehicle.type;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import com.ParkeoX.ParkeoX.DTO.request.vehicleTypeDTO.VehicleTypeDTO;
 import com.ParkeoX.ParkeoX.models.VehicleType;
@@ -27,6 +28,8 @@ public class VehicleTypeController {
     }
 
     @PostMapping
+
+    @PreAuthorize("hasAnyAuthority('tipos_vehiculo.crear','SUPERADMIN')")
     public ResponseEntity<VehicleTypeDTO> createVehicleType(@RequestBody VehicleTypeDTO vehicleTypeDTO) {
 
         VehicleTypeDTO created = vehicleTypeService.saveVehicleType(vehicleTypeDTO);
@@ -35,6 +38,8 @@ public class VehicleTypeController {
     }
 
     @PutMapping("/{id}")
+
+    @PreAuthorize("hasAnyAuthority('tipos_vehiculo.editar','SUPERADMIN')")
     public ResponseEntity<VehicleTypeDTO> updateVehicleType(@PathVariable Long id, @RequestBody VehicleTypeDTO vehicleTypeDTO) {
 
 
@@ -42,6 +47,8 @@ public class VehicleTypeController {
     }
 
     @DeleteMapping("/{id}")
+
+    @PreAuthorize("hasAnyAuthority('tipos_vehiculo.eliminar','SUPERADMIN')")
     public ResponseEntity<Void> deleteVehicleType(@PathVariable Long id) {
         vehicleTypeService.deleteVehicleType(id);
         return ResponseEntity.noContent().build();

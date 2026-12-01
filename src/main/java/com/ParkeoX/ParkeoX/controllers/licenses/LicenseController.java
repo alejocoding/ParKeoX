@@ -1,5 +1,9 @@
 package com.ParkeoX.ParkeoX.controllers.licenses;
 
+import com.ParkeoX.ParkeoX.repository.licensesRepository.LicenseRepository;
+import com.ParkeoX.ParkeoX.models.Licenses;
+import com.ParkeoX.ParkeoX.exceptions.NotFoundException;
+import com.ParkeoX.ParkeoX.security.permissions.AlcanceEmpresa;
 
 import com.ParkeoX.ParkeoX.DTO.request.licensesDTO.LicenseRenewalRequestDTO;
 import com.ParkeoX.ParkeoX.DTO.request.licensesDTO.LicensesRequestDTO;
@@ -20,7 +24,16 @@ public class LicenseController {
 
 
     private  final ILicensesService service;
+    private final AlcanceEmpresa alcance;
+    private final LicenseRepository licenseRepository;
+
+    private void exigirLicenciaPropia(String id, Authentication auth) {
+        if (alcance.esSuperAdmin(auth)) return;
+        Licenses l = licenseRepository.findByIdLicense(id).orElseThrow(() -> new NotFoundException("Licencia no encontrada"));
+        alcance.exigirEmpresa(l.getCompany(), auth);
+    }
     @GetMapping
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<List<LicensesResponseDTO>> findAll() {
 
         return ResponseEntity.ok().body(service.findAll());
@@ -28,12 +41,14 @@ public class LicenseController {
     }
 
     @GetMapping("/company/{nit}")
-    public ResponseEntity<List<LicensesResponseDTO>> findByCompany(@PathVariable String nit) {
+    public ResponseEntity<List<LicensesResponseDTO>> findByCompany(@PathVariable String nit, Authentication authentication) {
+        alcance.exigirNit(nit, authentication);
         return ResponseEntity.ok().body(service.findByCompany(nit));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<LicensesResponseDTO> findById(@PathVariable String id) {
+    public ResponseEntity<LicensesResponseDTO> findById(@PathVariable String id, Authentication authentication) {
+        exigirLicenciaPropia(id, authentication);
         return ResponseEntity.ok(service.findById(id));
     }
 
@@ -58,7 +73,9 @@ public class LicenseController {
     }
 
     @PostMapping("/{id}/renewal-request")
+    @PreAuthorize("hasAnyAuthority('licencia.renovar','SUPERADMIN')")
     public ResponseEntity<LicenseRenewalRequestDTO> requestRenewal(@PathVariable String id, Authentication authentication) {
+        exigirLicenciaPropia(id, authentication);
         return ResponseEntity.ok(service.requestRenewal(id, authentication.getName()));
     }
 

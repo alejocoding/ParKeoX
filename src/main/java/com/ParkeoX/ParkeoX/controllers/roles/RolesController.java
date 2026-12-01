@@ -1,5 +1,7 @@
 package com.ParkeoX.ParkeoX.controllers.roles;
 
+import org.springframework.security.access.prepost.PreAuthorize;
+
 
 import com.ParkeoX.ParkeoX.DTO.request.rolesDTO.RolesDTO;
 import com.ParkeoX.ParkeoX.services.roles.IRolesService;
@@ -23,6 +25,7 @@ public class RolesController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<RolesDTO> createRole(@RequestBody RolesDTO rolesDTO){
 
        RolesDTO newRol =  rolesService.createRol(rolesDTO);
@@ -31,12 +34,14 @@ public class RolesController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<RolesDTO> updateRole(@PathVariable Long id, @RequestBody RolesDTO rolesDTO){
 
         return ResponseEntity.ok(rolesService.updateRol(id, rolesDTO));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<Void> deleteRole(@PathVariable Long id){
 
         rolesService.deleteRol(id);

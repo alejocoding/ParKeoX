@@ -31,7 +31,7 @@ import java.util.Optional;
 
 public class UserService implements IUserService {
 
-    private static final int PAGE_SIZE = 30;
+    private static final int MAX_PAGE_SIZE = 500;
     // SUPERADMIN es un rol de plataforma, aun sin modulo propio: no debe ser visible
     // ni administrable por los ADMIN de una compania.
     private static final String SUPERADMIN_ROLE = "SUPERADMIN";
@@ -44,8 +44,8 @@ public class UserService implements IUserService {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public Page<UserResponseDTO> findAll(int page) {
-        Pageable pageable = PageRequest.of(page, PAGE_SIZE);
+    public Page<UserResponseDTO> findAll(int page, int size) {
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), MAX_PAGE_SIZE));
         return usersRepository.findAll(pageable).map(Mapper::toResponseDTO);
     }
 

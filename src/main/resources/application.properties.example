@@ -31,3 +31,6 @@ app.password-reset.code-expiration-minutes=10
 
 # Copia este archivo como application.properties (sin .example) y reemplaza los valores CHANGE_ME.
 # application.properties esta en .gitignore y no se sube al repositorio.
+
+# REGISTRO DE ACTIVIDAD: dias que se conserva el historial (0 = conservar todo, por defecto 180)
+app.activity-log.retention-days=180

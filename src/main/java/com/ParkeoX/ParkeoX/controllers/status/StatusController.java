@@ -1,5 +1,6 @@
 package com.ParkeoX.ParkeoX.controllers.status;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.ParkeoX.ParkeoX.DTO.request.rolesDTO.RolesDTO;
 import com.ParkeoX.ParkeoX.DTO.request.statusDTO.StatusDTO;
 import com.ParkeoX.ParkeoX.services.roles.IRolesService;
@@ -27,6 +28,8 @@ public class StatusController {
     }
 
     @PostMapping
+
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<StatusDTO> createStatus(@RequestBody StatusDTO rolesDTO){
 
         StatusDTO newStatus =  statusService.createStatus(rolesDTO);
@@ -35,12 +38,16 @@ public class StatusController {
     }
 
     @PutMapping("/{id}")
+
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<StatusDTO> updateStatus(@PathVariable Long id, @RequestBody StatusDTO statusDTO){
 
         return ResponseEntity.ok(statusService.updateStatus(id, statusDTO));
     }
 
     @DeleteMapping("/{id}")
+
+    @PreAuthorize("hasAuthority('SUPERADMIN')")
     public ResponseEntity<Void> deleteStatus(@PathVariable Long id){
 
         statusService.deleteStatus(id);
